@@ -1,3 +1,4 @@
+
 import os
 from dotenv import load_dotenv
 from google import genai
@@ -15,10 +16,15 @@ if not api_key:
 client = genai.Client(api_key=api_key)
 
 # Send a prompt to Gemini
-response = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents="Hello Gemini! Introduce yourself in two sentences."
-)
+try:
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents="Hello Gemini! Introduce yourself in two sentences."
+    )
 
-# Print Gemini's response
-print(response.text)
+    # Print Gemini's response
+    print(response.text)
+
+except Exception as e:
+    print("Something went wrong while connecting to Gemini.")
+    print("Error:", e)
