@@ -59,3 +59,7 @@ Classify customer emails based on:
 ## Conclusion
 
 Version 3 worked best for this experiment because it produced valid, structured JSON with all four required fields. This format is useful for business applications and automation.
+
+## Detailed Report
+
+[View Task 2 Prompt Engineering Report](Task_2_Prompt_Engineering_Report.pdf)
