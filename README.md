@@ -24,4 +24,24 @@ Successfully made my first LLM API call using Python and Gemini.
 Task 1:
 <img width="1910" height="948" alt="task1" src="https://github.com/user-attachments/assets/a3e363b8-2aae-4d92-a996-06aabb01a7ed" />
 
-See the `screenshots/` folder for the output.
+
+## How to Run This Project
+
+1. Clone this repository.
+2. Create a virtual environment:
+
+   python -m venv venv
+
+3. Activate the virtual environment:
+
+   .\venv\Scripts\Activate.ps1
+
+4. Install dependencies:
+
+   pip install -r requirements.txt
+
+5. Create a `.env` file by copying `.env.example`.
+6. Add your Gemini API key inside `.env`.
+7. Run the Python file:
+
+   python main.py
