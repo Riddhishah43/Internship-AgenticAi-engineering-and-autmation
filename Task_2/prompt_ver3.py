@@ -1,27 +1,29 @@
+# VERSION 3: Structured Prompting with JSON
 
-import os
 import json
-from pathlib import Path
-from dotenv import load_dotenv
-from google import genai
+# import os
+# from pathlib import Path
+# from dotenv import load_dotenv
+# from google import genai
 from google.genai import types
+from gemini_setup import get_gemini_client
+from test_email import test_emails
 
-# Load API key from the main project folder's .env file
-env_path = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(env_path)
+# # Load API key from the main project folder's .env file
+# env_path = Path(__file__).resolve().parent.parent / ".env"
+# load_dotenv(env_path)
 
-# Get API key
-api_key = os.getenv("GEMINI_API_KEY")
+# # Get API key
+# api_key = os.getenv("GEMINI_API_KEY")
 
-if not api_key:
-    raise ValueError("Gemini API key not found!")
+# if not api_key:
+#     raise ValueError("Gemini API key not found!")
 
 # Create Gemini client
-client = genai.Client(api_key=api_key)
+client =  get_gemini_client()
 
 print("Gemini Prompt Engineering Experiment - Version 3")
 
-# VERSION 3: Structured Prompting with JSON
 
 system_prompt_v3 = """
 You are an expert customer support email classifier.
@@ -80,13 +82,6 @@ Classify the new customer email using the same structure.
 Return only valid JSON.
 Do not include Markdown formatting or additional explanations.
 """
-
-# Customer email
-customer_email = """
-I ordered a laptop last week, but it still hasn't arrived.
-Please check my order status.
-"""
-
 # Define the expected JSON structure
 response_schema = {
     "type": "OBJECT",
@@ -104,23 +99,28 @@ response_schema = {
     ]
 }
 
+for test_case in test_emails:
+    customer_email = test_case["email"]
+
+    print(f"\n--- Test Email {test_case['id']} ---")
+    print("Customer Email:", customer_email)
 # Send prompt to Gemini
-try:
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        config=types.GenerateContentConfig(
-            system_instruction=system_prompt_v3,
-            response_mime_type="application/json",
-            response_schema=response_schema
-        ),
-        contents=customer_email
-    )
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt_v3,
+                response_mime_type="application/json",
+                response_schema=response_schema
+            ),
+            contents=customer_email
+        )
 
-    print("\nVERSION 3 OUTPUT:")
+        print("\nVERSION 3 OUTPUT:")
 
-    # Parse and display JSON
-    result = json.loads(response.text)
-    print(json.dumps(result, indent=4))
+        # Parse and display JSON
+        result = json.loads(response.text)
+        print(json.dumps(result, indent=4))
 
-except Exception as e:
-    print("Something went wrong:", e)
+    except Exception as e:
+        print("Something went wrong:", e)

@@ -1,22 +1,11 @@
-import os
-from pathlib import Path
-from dotenv import load_dotenv
-from google import genai
+# VERSION 1: Basic System Prompt
 
-# Load API key from the main project folder's .env file
-env_path = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(env_path)
+from gemini_setup import get_gemini_client
+from test_email import test_emails
 
-api_key = os.getenv("GEMINI_API_KEY")
-
-if not api_key:
-    raise ValueError("Gemini API key not found!")
-
-client = genai.Client(api_key=api_key)
+client = get_gemini_client()
 
 print("Gemini Prompt Engineering Experiment")
-
-# VERSION 1: Basic System Prompt
 
 system_prompt_v1 = """
 You are a customer support email classifier.
@@ -30,22 +19,23 @@ Read the customer's email and identify:
 Be accurate and concise.
 """
 
-customer_email = """
-I ordered a laptop last week, but it still hasn't arrived.
-Please check my order status.
-"""
-# Send the email and system prompt to Gemini
-try:
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        config={
-            "system_instruction": system_prompt_v1
-        },
-        contents=customer_email
-    )
+for test_case in test_emails:
+    customer_email = test_case["email"]
 
-    print("\nVERSION 1 OUTPUT:")
-    print(response.text)
+    print(f"\n--- Test Email {test_case['id']} ---")
+    print("Customer Email:", customer_email)
+    # Send the email and system prompt to Gemini
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            config={
+                "system_instruction": system_prompt_v1
+            },
+            contents=customer_email
+        )
 
-except Exception as e:
-    print("Something went wrong:", e)
+        print("\nVERSION 1 OUTPUT:")
+        print(response.text)
+
+    except Exception as e:
+        print("Something went wrong:", e)
